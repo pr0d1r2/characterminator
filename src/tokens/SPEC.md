@@ -50,6 +50,7 @@ V84: named LINK to a dir followed, as a named file link (V9): both sides resolve
 id|status|task|cites
 T41|x|ARCHIVED to SPEC-ARCHIVE.md|V9,V10
 T47|x|ARCHIVED to SPEC-ARCHIVE.md|V43,`src/cli:T44`
+T72|.|optional default `bpe` feature; `stats --bpe` w/o it refused (#65)|V10
 
 ## §B BUGS
 
