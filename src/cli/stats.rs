@@ -174,6 +174,7 @@ mod tests {
             return;
         };
         assert!(ran(&root, false).contains('~'), "estimate wears a tilde");
+        #[cfg(feature = "bpe")]
         assert!(ran(&root, true).contains("o200k"), "bpe names its encoding");
     }
 

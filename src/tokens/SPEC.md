@@ -45,12 +45,14 @@ V83: named paths folded LEXICALLY (`lexical`, owned here; `src/judge:V71` form) 
 
 V84: named LINK to a dir followed, as a named file link (V9): both sides resolved, expands to target's tracked files under target's paths ∴ `d dl` = 1 set. target outside root → error saying so, exit 2.
 
+V143: feature `bpe` (DEFAULT) = `itok/bpe`. w/o it: ⊥ tokenizer crate in `cargo tree -e normal`, bytes/4 stays, `stats --bpe` = usage error naming `bpe`, exit 2 ∵ V10. gate tests both.
+
 ## §T TASKS
 
 id|status|task|cites
 T41|x|ARCHIVED to SPEC-ARCHIVE.md|V9,V10
 T47|x|ARCHIVED to SPEC-ARCHIVE.md|V43,`src/cli:T44`
-T72|.|optional default `bpe` feature; `stats --bpe` w/o it refused (#65)|V10
+T72|x|optional default `bpe` feature; `stats --bpe` w/o it refused (#65)|V10,V143
 
 ## §B BUGS
 

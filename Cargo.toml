@@ -56,6 +56,22 @@ include = [
 name = "ctrm"
 path = "src/main.rs"
 
+# `bpe` is the real-tokenizer tier (`src/tokens:V143`): `itok/bpe`, which
+# pulls `tiktoken-rs` and its regex and base64 tree. DEFAULT, so `ctrm`, the
+# Nix package and `cargo install` count with it as they always have. A
+# library consumer that only scans, lints or fixes and never counts tokens
+# takes `default-features = false` and compiles none of it; the bytes/4
+# estimate needs nothing beyond `itok` itself. Without it `stats --bpe` is
+# a usage error naming the feature, never an estimate wearing the o200k
+# label (`src/tokens:V10`).
+#
+# Rejected: a wider `tokens` feature gating all of `src/tokens`. The fileset
+# walk and the estimate cost no extra crate, and `check` needs the walk, so
+# the narrower switch removes the same dependencies with less `cfg`.
+[features]
+default = ["bpe"]
+bpe = ["itok/bpe"]
+
 # ONE token authority for the fleet, called rather than reimplemented: a
 # saving reported by `ctrm` has to be the same number `itok` reports, and
 # two counters drift the moment either changes. `src/tokens` is its sole
@@ -64,11 +80,10 @@ path = "src/main.rs"
 #
 # `default-features = false` drops the `session` feature, which pulls serde
 # and a toml parser to read agent transcripts -- a thing this crate never
-# does. `bpe` is kept because it IS the real-tokenizer tier: without it the
-# only count available is bytes/4, and `stats --bpe` would have to claim a
-# measurement nothing here can make (`src/tokens:V10`).
+# does. `bpe`, the real-tokenizer tier, is switched by OUR feature of the
+# same name above rather than named here, so a consumer can leave it out.
 [dependencies]
-itok = { version = "0.3", default-features = false, features = ["bpe"] }
+itok = { version = "0.3", default-features = false }
 
 # The Unicode tables the four data-bound pedantic lints read
 # (`src/lint/pedantic:V58`): normalization (`not-nfc`, `nfkc-compat`) and

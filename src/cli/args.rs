@@ -138,8 +138,23 @@ pub(super) fn parse(args: &[String]) -> Result<Args, String> {
             Some(name) => parsed.flags.push(take(name, at, &mut words)?),
         }
     }
-    owned(&parsed)?;
+    owned(&parsed).and_then(|()| built(&parsed))?;
     Ok(parsed)
+}
+
+/// A flag whose machinery this build left out is refused by name
+/// (`src/tokens:V143`): `--bpe` without the `bpe` feature has no tokenizer
+/// to run, and answering with the estimate would pass a guess off as the
+/// measurement that was asked for (`src/tokens:V10`).
+fn built(read: &Args) -> Result<(), String> {
+    if cfg!(feature = "bpe") || !read.has("--bpe") {
+        return Ok(());
+    }
+    Err(
+        "`--bpe` needs the `bpe` feature, which this build of ctrm was \
+         compiled without; rebuild with `--features bpe`"
+            .to_owned(),
+    )
 }
 
 /// The verb a command line names even when it does not parse: the first
@@ -269,7 +284,22 @@ mod tests {
         assert!(refused(&["check", "--bpe"]).contains("`stats`"));
         assert!(refused(&["stats", "--check"]).contains("`fix`"));
         assert!(refused(&["check", "--as", "args"]).contains("`explain`"));
+    }
+
+    #[cfg(feature = "bpe")]
+    #[test]
+    fn stats_takes_bpe_when_the_tokenizer_is_built() {
         assert!(parsed(&["stats", "--bpe"]).has("--bpe"));
+    }
+
+    /// `src/tokens:V143`: no tokenizer in the build, so `--bpe` is a usage
+    /// error that names the missing feature -- never an estimate.
+    #[cfg(not(feature = "bpe"))]
+    #[test]
+    fn without_the_tokenizer_bpe_is_refused_naming_the_feature() {
+        let said = refused(&["stats", "--bpe"]);
+        assert!(said.contains("`bpe` feature"), "{said}");
+        assert!(refused(&["check", "--bpe"]).contains("`stats`"));
     }
 
     /// B70 / `src/cli/usage:V119`: a flag before the verb is a flag, the

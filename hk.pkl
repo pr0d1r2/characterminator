@@ -28,15 +28,27 @@ local fast = new Mapping<String, Step> {
     check = "cargo fmt --all --check"
     fix = "cargo fmt --all"
   }
+  // BOTH FEATURE SETS (`src/tokens:V143`). `bpe` is a default feature a
+  // library consumer may turn off, and a build without it takes code paths
+  // the default build never compiles: the `--bpe` refusal, the count that
+  // has no tokenizer to ask. Checked only with defaults, that build could
+  // stop compiling, or start reporting an estimate as o200k, under a green
+  // gate. `Cargo.toml` is in the glob because it is where the switch lives.
   ["clippy"] {
-    glob = List("**/*.rs")
+    glob = List("**/*.rs", "Cargo.toml")
     depends = List("fmt")
-    check = "cargo clippy --workspace --all-targets -- -D warnings"
+    check = """
+      cargo clippy --workspace --all-targets -- -D warnings &&
+      cargo clippy --workspace --all-targets --no-default-features -- -D warnings
+      """
   }
   ["test"] {
-    glob = List("**/*.rs")
+    glob = List("**/*.rs", "Cargo.toml")
     depends = List("clippy")
-    check = "cargo test --workspace"
+    check = """
+      cargo test --workspace &&
+      cargo test --workspace --no-default-features
+      """
   }
   // THE DOGFOOD (V13). The tool gates its own tree, against the `.ctrm` and
   // `.ctrm-sets` beside this file -- so every grant this repo relies on is
