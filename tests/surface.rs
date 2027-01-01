@@ -175,3 +175,29 @@ fn a_json_error_names_the_verb_after_leading_flags() {
         "{text}"
     );
 }
+
+/// `src/tokens:V143`: a build without the `bpe` feature has no tokenizer,
+/// so `stats --bpe` is a usage error (exit 2) naming the feature, and
+/// prints no figure at all -- never an estimate in the measurement's place.
+#[cfg(not(feature = "bpe"))]
+#[test]
+fn stats_bpe_without_the_feature_is_refused_by_name() {
+    let got = ctrm(&["stats", "--bpe", "Cargo.toml"], false);
+    let code = got.as_ref().and_then(|o| o.status.code());
+    let (out, err) = got.map(|o| (o.stdout, o.stderr)).unwrap_or_default();
+    assert_eq!(code, Some(2));
+    assert!(out.is_empty(), "{}", String::from_utf8_lossy(&out));
+    let err = String::from_utf8_lossy(&err);
+    assert!(err.contains("`bpe` feature"), "{err}");
+}
+
+/// The default build measures: `stats --bpe` names the encoding it used.
+#[cfg(feature = "bpe")]
+#[test]
+fn stats_bpe_in_the_default_build_measures() {
+    let got = ctrm(&["stats", "--bpe", "Cargo.toml"], false);
+    let code = got.as_ref().and_then(|o| o.status.code());
+    let out = got.map(|o| o.stdout).unwrap_or_default();
+    assert_eq!(code, Some(0));
+    assert!(String::from_utf8_lossy(&out).contains("o200k"));
+}
