@@ -703,6 +703,18 @@ assert_eq!(fixed.output, "a--b");
 
 This is the crate's own doc-tested example, and every public function has
 one; the API reference is on [docs.rs](https://docs.rs/characterminator).
+
+None of that counts tokens, so a library user can leave the real tokenizer
+out. It is the default `bpe` feature, which brings `tiktoken-rs` and its
+regex tree; `default-features = false` compiles none of it:
+
+```toml
+characterminator = { version = "0.1", default-features = false }
+```
+
+The `ctrm` binary, the Nix package and `cargo install` keep the default.
+A `ctrm` built without it refuses `stats --bpe` (exit 2, naming the
+feature) rather than printing the estimate in the measurement's place.
 At 0.1 the library surface may still move before 0.2
 ([the version ladder](CHANGELOG.md#version-ladder)).
 

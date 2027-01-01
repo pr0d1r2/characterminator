@@ -17,6 +17,17 @@ use, so one reading serves the whole family of tools.
 
 ## [Unreleased]
 
+### Changed
+
+- **The real tokenizer is an optional default feature, `bpe`** (#65). A
+  library consumer that only scans, lints or fixes can take
+  `default-features = false` and no longer compiles `tiktoken-rs`,
+  `fancy-regex` and the rest of the tokenizer's tree. Nothing changes for
+  the `ctrm` binary, the Nix package or `cargo install`, which keep the
+  default. A `ctrm` built without the feature refuses `stats --bpe` with a
+  usage error (exit 2) naming the feature, rather than printing the
+  bytes/4 estimate in the measurement's place.
+
 ## [0.1.2] - 2026-11-10
 
 Still a 0.1 patch, so [the version ladder](#version-ladder)'s promise is

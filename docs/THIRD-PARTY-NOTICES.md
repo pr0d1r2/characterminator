@@ -20,10 +20,14 @@ counters drift the moment either one changes. So there is no second counter
 in this crate, `src/tokens` is `itok`'s only call site, and the blast
 radius of the dependency is one module.
 
-Taken as `default-features = false, features = ["bpe"]`:
+Taken as `default-features = false`, with `itok/bpe` switched on by this
+crate's own `bpe` feature:
 
-- **`bpe` is kept** because it *is* the real-tokenizer tier. Without it the
-  only available count is bytes/4, and `stats --bpe` would have to claim a
+- **`bpe` is a default feature** because it *is* the real-tokenizer tier,
+  and `ctrm stats --bpe` is what it is for. A library consumer that never
+  counts tokens takes `default-features = false` and compiles none of it;
+  the closure below then loses `tiktoken-rs` and everything only it pulls.
+  A `ctrm` built that way refuses `stats --bpe` rather than claim a
   measurement it could not make.
 - **`session` is dropped.** It reads agent transcripts, which this crate
   never does. Dropping it removes six packages -- `serde_core`,
@@ -235,7 +239,7 @@ written down:
 
 ```bash
 cargo tree -e normal --target all       # the closure in the table above
-cargo tree -e normal --no-default-features
+cargo tree -e normal --no-default-features   # a library consumer without `bpe`
 cargo deny check licenses               # if you have cargo-deny
 ```
 
